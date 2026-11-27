@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
@@ -24,11 +23,25 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        $gender = fake()->randomElement(['male', 'female']);
+        $firstName = $gender == 'male' ? fake()->firstNameMale() : fake()->firstNameFemale();
+        $lastName = fake()->lastName();
+        $email = strtolower($firstName . '.' . $lastName . rand(1, 99)) . '@gmail.com';
+
+        $folder = $gender == 'male' ? 'men' : 'women';
+        $photoName = time() . rand(100, 999) . '.jpg';
+        copy('https://randomuser.me/api/portraits/' . $folder . '/' . rand(1, 99) . '.jpg', public_path('images/' . $photoName));
+
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
+            'document' => fake()->numerify('75#######'),
+            'Fullname' => $firstName . ' ' . $lastName,
+            'gender' => $gender,
+            'birthdate' => fake()->dateTimeBetween('1974-01-01', '2004-12-31')->format('Y-m-d'),
+            'photo' => $photoName,
+            'email' => $email,
+            'phone' => fake()->numerify('320#######'),
             'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
+            'password' => bcrypt('12345'),
             'remember_token' => Str::random(10),
         ];
     }
